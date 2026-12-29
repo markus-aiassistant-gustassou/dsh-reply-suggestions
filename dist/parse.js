@@ -63,23 +63,61 @@ export function suggestionFences(text) {
         found.push(fence.content.join('\n'));
     return found;
 }
+/** Limite aproximado do resumo quando o modelo não fornece um rótulo. */
+const LABEL_LIMIT = 48;
+/** Colapsa espaços de um texto qualquer. */
+function cleanText(value) {
+    return value.replace(/\s+/gu, ' ').trim();
+}
+/** Texto do campo, quando é string não vazia já limpa. */
+function fieldText(value) {
+    return typeof value === 'string' && cleanText(value) !== '' ? cleanText(value) : undefined;
+}
 /**
- * Normaliza candidatas a sugestão: só textos, espaços colapsados, sem
- * vazias nem repetidas, no máximo três.
- * @param values - valores candidatos.
+ * Resumo curto derivado de um texto completo, usado quando o modelo não
+ * fornece um rótulo próprio.
+ * @param text - mensagem completa da sugestão.
+ * @returns resumo curto, com reticências quando corta.
+ */
+export function shortLabel(text) {
+    const cleaned = cleanText(text);
+    if (cleaned.length <= LABEL_LIMIT)
+        return cleaned;
+    const cut = cleaned.slice(0, LABEL_LIMIT);
+    const lastSpace = cut.lastIndexOf(' ');
+    const base = lastSpace > 12 ? cut.slice(0, lastSpace) : cut.trimEnd();
+    return `${base.trimEnd()}…`;
+}
+/** Converte um valor candidato em sugestão com rótulo e texto completo. */
+function suggestionOfValue(value) {
+    if (typeof value === 'string') {
+        const text = cleanText(value);
+        return text === '' ? undefined : { label: shortLabel(text), text };
+    }
+    if (value === null || typeof value !== 'object')
+        return undefined;
+    const record = value;
+    const text = fieldText(record.text) ?? fieldText(record.message) ?? fieldText(record.suggestion);
+    if (text === undefined)
+        return undefined;
+    const label = fieldText(record.label) ?? fieldText(record.title) ?? fieldText(record.summary) ?? shortLabel(text);
+    return { label, text };
+}
+/**
+ * Normaliza candidatas a sugestão: texto e resumo limpos, sem vazias nem
+ * repetidas pelo texto completo, no máximo três.
+ * @param values - valores candidatos, textos ou objetos com rótulo e texto.
  * @returns lista normalizada, ou `null` quando nada sobra.
  */
 export function normalizeSuggestions(values) {
     const seen = new Set();
     const result = [];
     for (const value of values) {
-        if (typeof value !== 'string')
+        const suggestion = suggestionOfValue(value);
+        if (suggestion === undefined || seen.has(suggestion.text))
             continue;
-        const cleaned = value.replace(/\s+/gu, ' ').trim();
-        if (cleaned === '' || seen.has(cleaned))
-            continue;
-        seen.add(cleaned);
-        result.push(cleaned);
+        seen.add(suggestion.text);
+        result.push(suggestion);
         if (result.length >= MAX_SUGGESTIONS)
             break;
     }

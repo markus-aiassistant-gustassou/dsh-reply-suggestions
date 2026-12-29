@@ -14,7 +14,10 @@ import { PROJECTION_KEY } from './types.js';
 /** Esquema da visão enviada ao navegador. */
 const viewSchema = z.object({
     turn: z.number().int().nonnegative(),
-    suggestions: z.array(z.string().trim().min(1)).min(1).max(3),
+    suggestions: z.array(z.object({
+        label: z.string().trim().min(1),
+        text: z.string().trim().min(1),
+    }).strict()).min(1).max(3),
 }).strict();
 /** Esquema do estado guardado pela projeção. */
 const stateSchema = z.object({
@@ -72,7 +75,7 @@ export function applyReplySuggestionEvent(state, event) {
 /** Definição completa registrada em `sessionProjections`. */
 export const replySuggestionsProjection = {
     key: PROJECTION_KEY,
-    stateVersion: 1,
+    stateVersion: 2,
     stateSchema,
     init: (header, inheritedEventCount) => ({
         inheritedEventCount: Number(inheritedEventCount),

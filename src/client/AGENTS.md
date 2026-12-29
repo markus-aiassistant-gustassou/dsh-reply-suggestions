@@ -7,11 +7,12 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `normalizeView` | 81-91 | `value: unknown` | Valida o valor cru da projeção antes de desenhar qualquer botão. |
-| `hasClosingAssistant` | 94-97 | `turn: TurnLocationLike` | Lê o fechamento do turno dos dados publicados pelo chat. |
-| `ReplySuggestionsTail` | 103-147 | `props: ReplySuggestionsTailProps` | Botões de sugestão da última resposta concluída. |
-| `ReplySuggestionsTail.choose` | 118-128 | `suggestion: string` | Aplica a decisão do clique no composer da sessão. |
-| `HiddenSuggestionBlock` | 153-155 | none | Esconde o bloco `dsh-suggestions` onde quer que o chat renderize Markdown. |
+| `suggestionViewOf` | 94-107 | `item: unknown` | Converte um item cru da projeção em sugestão com rótulo e texto. |
+| `normalizeView` | 110-126 | `value: unknown` | Valida o valor cru da projeção antes de desenhar qualquer botão. |
+| `hasClosingAssistant` | 129-132 | `turn: TurnLocationLike` | Lê o fechamento do turno dos dados publicados pelo chat. |
+| `ReplySuggestionsTail` | 138-183 | `props: ReplySuggestionsTailProps` | Botões de sugestão da última resposta concluída. |
+| `ReplySuggestionsTail.choose` | 153-163 | `suggestion: string` | Aplica a decisão do clique no composer da sessão. |
+| `HiddenSuggestionBlock` | 189-191 | none | Esconde o bloco `dsh-suggestions` onde quer que o chat renderize Markdown. |
 
 ### `entry.ts`
 

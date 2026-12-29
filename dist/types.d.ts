@@ -10,12 +10,19 @@
 export declare const SUGGESTION_FENCE = "dsh-suggestions";
 /** Chave da projeção de sessão das sugestões. */
 export declare const PROJECTION_KEY = "replySuggestions";
+/** Uma sugestão: o resumo curto do botão e a mensagem completa enviada. */
+export interface ReplySuggestion {
+    /** Resumo curto mostrado no cartão, no idioma da conversa. */
+    readonly label: string;
+    /** Mensagem completa que o clique coloca no composer. */
+    readonly text: string;
+}
 /** Valor da projeção: sugestões da última resposta concluída. */
 export interface ReplySuggestionsView {
     /** Turno da resposta que gerou as sugestões. */
     readonly turn: number;
     /** De uma a três sugestões, na ordem em que o modelo as escreveu. */
-    readonly suggestions: readonly string[];
+    readonly suggestions: readonly ReplySuggestion[];
 }
 /** Estado guardado pela projeção para cada sessão. */
 export interface ReplySuggestionsState {

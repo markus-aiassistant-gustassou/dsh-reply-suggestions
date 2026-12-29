@@ -13,6 +13,8 @@ test('agente principal recebe a instrução com a cerca dsh-suggestions', () => 
   assert.equal(text, SECTION_TEXT);
   assert.ok(text.includes('dsh-suggestions'));
   assert.ok(text.includes('1 to 3 suggestions'));
+  assert.ok(text.includes('{"label":"...","text":"..."}'));
+  assert.ok(text.includes('short summary'));
 });
 
 test('subagente não recebe a instrução', () => {

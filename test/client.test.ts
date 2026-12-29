@@ -35,7 +35,13 @@ function tailProps(overrides: {
       },
     },
     useProjection: (key: string) => (key === 'replySuggestions'
-      ? ('view' in overrides ? overrides.view : { turn: 3, suggestions: ['Continuar', 'Detalhar'] })
+      ? ('view' in overrides ? overrides.view : {
+        turn: 3,
+        suggestions: [
+          { label: 'Sugestão para teste', text: 'Clicar numa sugestão para testar o envio' },
+          { label: 'Detalhar', text: 'Detalhar o passo 2' },
+        ],
+      })
       : undefined),
     useInput: (selector: (state: typeof input) => unknown) => selector(input),
     inputActions: {
@@ -89,13 +95,23 @@ test('dicionários têm as mesmas chaves nos quatro idiomas', () => {
   }
 });
 
-test('desenha um botão por sugestão na última resposta concluída', () => {
+test('desenha um cartão por sugestão com o resumo curto visível', () => {
   const { client, tail } = loadRegistered();
   const root = renderComponent(client, tail, tailProps());
   const found = buttons(client, root);
   assert.equal(found.length, 2);
-  assert.deepEqual(found.map((node) => node.children[0]), ['Continuar', 'Detalhar']);
+  assert.deepEqual(found.map((node) => node.children[0]), ['Sugestão para teste', 'Detalhar']);
+  assert.equal(found[0]?.props.title, 'Clicar numa sugestão para testar o envio');
   assert.equal(found[0]?.props.disabled, false);
+});
+
+test('aceita a visão antiga só com textos', () => {
+  const { client, tail } = loadRegistered();
+  const root = renderComponent(client, tail, tailProps({
+    view: { turn: 3, suggestions: ['Continuar'] },
+  }));
+  const found = buttons(client, root);
+  assert.deepEqual(found.map((node) => node.children[0]), ['Continuar']);
 });
 
 test('não desenha em turno errado, turno aberto nem sem projeção', () => {
@@ -112,7 +128,7 @@ test('clique com campo vazio grava o rascunho e envia em seguida', () => {
   const first = buttons(client, root)[0];
   assert.ok(first);
   callbackProp(first, 'onClick')();
-  assert.deepEqual(calls, ['setDraft:Continuar', 'submit']);
+  assert.deepEqual(calls, ['setDraft:Clicar numa sugestão para testar o envio', 'submit']);
 });
 
 test('clique com rascunho acrescenta sem enviar', () => {
@@ -122,7 +138,7 @@ test('clique com rascunho acrescenta sem enviar', () => {
   const first = buttons(client, root)[0];
   assert.ok(first);
   callbackProp(first, 'onClick')();
-  assert.deepEqual(calls, ['setDraft:Já escrevi\n\nContinuar']);
+  assert.deepEqual(calls, ['setDraft:Já escrevi\n\nClicar numa sugestão para testar o envio']);
 });
 
 test('clique com anexo e campo vazio preenche sem enviar', () => {
@@ -132,7 +148,7 @@ test('clique com anexo e campo vazio preenche sem enviar', () => {
   const first = buttons(client, root)[0];
   assert.ok(first);
   callbackProp(first, 'onClick')();
-  assert.deepEqual(calls, ['setDraft:Continuar']);
+  assert.deepEqual(calls, ['setDraft:Clicar numa sugestão para testar o envio']);
 });
 
 test('fase ocupada desabilita os botões e o clique não age', () => {

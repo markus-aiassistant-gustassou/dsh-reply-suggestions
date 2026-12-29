@@ -13,7 +13,7 @@ import { replySuggestionsProjection } from './projection.js';
 export { Config };
 export { SECTION_NAME, SECTION_ORDER, SECTION_RETIREMENT, SECTION_TEXT, sectionTextFor } from './policy.js';
 export { replySuggestionsProjection, applyReplySuggestionEvent } from './projection.js';
-export { parseSuggestions, suggestionsFromContent, normalizeSuggestions, MAX_SUGGESTIONS } from './parse.js';
+export { parseSuggestions, suggestionsFromContent, normalizeSuggestions, shortLabel, MAX_SUGGESTIONS } from './parse.js';
 export { PROJECTION_KEY, SUGGESTION_FENCE } from './types.js';
 /** Nome estável do plugin no cordis. */
 export const name = 'reply-suggestions';

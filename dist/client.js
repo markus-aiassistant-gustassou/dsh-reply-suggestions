@@ -47,6 +47,23 @@ module.exports = __toCommonJS(entry_exports);
 var React = __toESM(require("react"), 1);
 var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
+// src/types.ts
+var SUGGESTION_FENCE = "dsh-suggestions";
+
+// src/parse.ts
+var LABEL_LIMIT = 48;
+function cleanText(value) {
+  return value.replace(/\s+/gu, " ").trim();
+}
+function shortLabel(text) {
+  const cleaned = cleanText(text);
+  if (cleaned.length <= LABEL_LIMIT) return cleaned;
+  const cut = cleaned.slice(0, LABEL_LIMIT);
+  const lastSpace = cut.lastIndexOf(" ");
+  const base = lastSpace > 12 ? cut.slice(0, lastSpace) : cut.trimEnd();
+  return `${base.trimEnd()}\u2026`;
+}
+
 // src/click.ts
 function planSuggestionClick(input) {
   if (input.phase !== "plain") return { action: "disabled" };
@@ -64,25 +81,48 @@ ${suggestion}` };
 // src/client/chips.ts
 var h = React.createElement;
 var containerStyle = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "8px",
-  marginTop: "8px"
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(168px, 100%), 1fr))",
+  gap: "10px",
+  marginTop: "10px"
 };
 var buttonStyle = {
-  flex: "1 1 220px",
-  minHeight: "44px",
+  minHeight: "52px",
+  padding: "12px 16px",
+  borderRadius: "var(--dsw-radius-lg)",
+  backgroundColor: "color-mix(in srgb, var(--dsw-specific-menu) 58%, #000)",
+  color: "var(--dsw-alias-label-primary)",
   textAlign: "left",
   whiteSpace: "normal",
   overflowWrap: "anywhere"
 };
+function suggestionViewOf(item) {
+  if (typeof item === "string") {
+    const text2 = item.replace(/\s+/gu, " ").trim();
+    return text2 === "" ? void 0 : { label: shortLabel(text2), text: text2 };
+  }
+  if (item === null || typeof item !== "object") return void 0;
+  const record = item;
+  const text = typeof record.text === "string" ? record.text.replace(/\s+/gu, " ").trim() : "";
+  if (text === "") return void 0;
+  const label = typeof record.label === "string" && record.label.trim() !== "" ? record.label.replace(/\s+/gu, " ").trim() : shortLabel(text);
+  return { label, text };
+}
 function normalizeView(value) {
   if (value === null || typeof value !== "object") return null;
   const record = value;
   const turn = record.turn;
   if (typeof turn !== "number" || !Number.isInteger(turn) || turn < 0) return null;
   if (!Array.isArray(record.suggestions)) return null;
-  const suggestions = record.suggestions.filter((item) => typeof item === "string" && item.trim() !== "").slice(0, 3);
+  const seen = /* @__PURE__ */ new Set();
+  const suggestions = [];
+  for (const item of record.suggestions) {
+    const suggestion = suggestionViewOf(item);
+    if (suggestion === void 0 || seen.has(suggestion.text)) continue;
+    seen.add(suggestion.text);
+    suggestions.push(suggestion);
+    if (suggestions.length >= 3) break;
+  }
   return suggestions.length > 0 ? { turn, suggestions } : null;
 }
 function hasClosingAssistant(turn) {
@@ -117,14 +157,15 @@ function ReplySuggestionsTail(props) {
       style: containerStyle
     },
     ...view.suggestions.map((suggestion) => h(import_client.Button, {
-      key: suggestion,
+      key: suggestion.text,
       type: "button",
       variant: "outline",
       size: "md",
       disabled: busy,
-      onClick: () => choose(suggestion),
+      title: suggestion.text,
+      onClick: () => choose(suggestion.text),
       style: buttonStyle
-    }, suggestion))
+    }, suggestion.label))
   );
 }
 function HiddenSuggestionBlock() {
@@ -150,9 +191,6 @@ var dictionaries = {
   es,
   zh
 };
-
-// src/types.ts
-var SUGGESTION_FENCE = "dsh-suggestions";
 
 // src/client/entry.ts
 var NS = "replySuggestions";

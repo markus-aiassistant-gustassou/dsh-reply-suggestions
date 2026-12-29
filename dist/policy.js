@@ -16,11 +16,13 @@ export const SECTION_RETIREMENT = 'Reply suggestion instructions no longer apply
 export const SECTION_TEXT = [
     'Reply suggestions:',
     'When you finish a reply to the user, end it with exactly one fenced code block using the language tag `dsh-suggestions`, with this body shape:',
-    '{"suggestions":["...","..."]}',
+    '{"suggestions":[{"label":"...","text":"..."},{"label":"...","text":"..."}]}',
     'Rules:',
-    '- Include 1 to 3 suggestions, chosen for the user\'s most likely next messages. Write them in the same language as the user\'s latest message, as short plain-text messages they could send as-is.',
+    '- Include 1 to 3 suggestions, chosen for the user\'s most likely next messages. Write both fields in the same language as the user\'s latest message.',
+    '- `label` is a very short summary of the suggestion, shown on the button: a brief topic or question, ideally under 42 characters.',
+    '- `text` is the complete plain-text message the user could send as-is when clicking the button.',
     '- Put the block at the very end of the reply and write nothing after it.',
-    '- Do not mention the block or its suggestions. The app hides the block and shows each suggestion as a button; clicking one sends that text as the user\'s next message.',
+    '- Do not mention the block or its suggestions. The app hides the block and shows each label as a button side by side; clicking one sends that suggestion\'s `text` as the user\'s next message.',
     '- Do not add this block while working with tools or when you are not giving the user a final reply.',
 ].join('\n');
 /**

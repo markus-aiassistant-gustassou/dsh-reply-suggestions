@@ -9,7 +9,7 @@
  * @module dsh-reply-suggestions/parse
  */
 
-import { SUGGESTION_FENCE } from './types.js';
+import { SUGGESTION_FENCE, type ReplySuggestion } from './types.js';
 
 /** Máximo de sugestões mostradas por resposta. */
 export const MAX_SUGGESTIONS = 3;
@@ -71,21 +71,62 @@ export function suggestionFences(text: string): string[] {
   return found;
 }
 
+/** Limite aproximado do resumo quando o modelo não fornece um rótulo. */
+const LABEL_LIMIT = 48;
+
+/** Colapsa espaços de um texto qualquer. */
+function cleanText(value: string): string {
+  return value.replace(/\s+/gu, ' ').trim();
+}
+
+/** Texto do campo, quando é string não vazia já limpa. */
+function fieldText(value: unknown): string | undefined {
+  return typeof value === 'string' && cleanText(value) !== '' ? cleanText(value) : undefined;
+}
+
 /**
- * Normaliza candidatas a sugestão: só textos, espaços colapsados, sem
- * vazias nem repetidas, no máximo três.
- * @param values - valores candidatos.
+ * Resumo curto derivado de um texto completo, usado quando o modelo não
+ * fornece um rótulo próprio.
+ * @param text - mensagem completa da sugestão.
+ * @returns resumo curto, com reticências quando corta.
+ */
+export function shortLabel(text: string): string {
+  const cleaned = cleanText(text);
+  if (cleaned.length <= LABEL_LIMIT) return cleaned;
+  const cut = cleaned.slice(0, LABEL_LIMIT);
+  const lastSpace = cut.lastIndexOf(' ');
+  const base = lastSpace > 12 ? cut.slice(0, lastSpace) : cut.trimEnd();
+  return `${base.trimEnd()}…`;
+}
+
+/** Converte um valor candidato em sugestão com rótulo e texto completo. */
+function suggestionOfValue(value: unknown): ReplySuggestion | undefined {
+  if (typeof value === 'string') {
+    const text = cleanText(value);
+    return text === '' ? undefined : { label: shortLabel(text), text };
+  }
+  if (value === null || typeof value !== 'object') return undefined;
+  const record = value as Record<string, unknown>;
+  const text = fieldText(record.text) ?? fieldText(record.message) ?? fieldText(record.suggestion);
+  if (text === undefined) return undefined;
+  const label = fieldText(record.label) ?? fieldText(record.title) ?? fieldText(record.summary) ?? shortLabel(text);
+  return { label, text };
+}
+
+/**
+ * Normaliza candidatas a sugestão: texto e resumo limpos, sem vazias nem
+ * repetidas pelo texto completo, no máximo três.
+ * @param values - valores candidatos, textos ou objetos com rótulo e texto.
  * @returns lista normalizada, ou `null` quando nada sobra.
  */
-export function normalizeSuggestions(values: readonly unknown[]): string[] | null {
+export function normalizeSuggestions(values: readonly unknown[]): ReplySuggestion[] | null {
   const seen = new Set<string>();
-  const result: string[] = [];
+  const result: ReplySuggestion[] = [];
   for (const value of values) {
-    if (typeof value !== 'string') continue;
-    const cleaned = value.replace(/\s+/gu, ' ').trim();
-    if (cleaned === '' || seen.has(cleaned)) continue;
-    seen.add(cleaned);
-    result.push(cleaned);
+    const suggestion = suggestionOfValue(value);
+    if (suggestion === undefined || seen.has(suggestion.text)) continue;
+    seen.add(suggestion.text);
+    result.push(suggestion);
     if (result.length >= MAX_SUGGESTIONS) break;
   }
   return result.length > 0 ? result : null;
@@ -102,7 +143,7 @@ function candidatesOf(parsed: unknown): readonly unknown[] | undefined {
 }
 
 /** Reserva em texto simples: uma sugestão por linha, sem marcador de lista. */
-function plainLines(content: string): string[] | null {
+function plainLines(content: string): ReplySuggestion[] | null {
   const lines: string[] = [];
   for (const raw of content.split(/\r?\n/u)) {
     const cleaned = raw
@@ -115,7 +156,7 @@ function plainLines(content: string): string[] | null {
 }
 
 /** Converte o conteúdo de uma cerca em sugestões, ou `null` quando inválido. */
-function suggestionsOfBlock(content: string): string[] | null {
+function suggestionsOfBlock(content: string): ReplySuggestion[] | null {
   const trimmed = content.trim();
   if (trimmed === '') return null;
   const looksJson = trimmed.startsWith('{') || trimmed.startsWith('[');
@@ -133,7 +174,7 @@ function suggestionsOfBlock(content: string): string[] | null {
  * @param text - texto completo da resposta.
  * @returns de uma a três sugestões, ou `null`.
  */
-export function parseSuggestions(text: string): string[] | null {
+export function parseSuggestions(text: string): ReplySuggestion[] | null {
   const blocks = suggestionFences(text);
   for (let index = blocks.length - 1; index >= 0; index -= 1) {
     const found = suggestionsOfBlock(String(blocks[index]));
@@ -147,9 +188,9 @@ export function parseSuggestions(text: string): string[] | null {
  * @param content - blocos de conteúdo da mensagem.
  * @returns sugestões do último bloco válido, ou `null`.
  */
-export function suggestionsFromContent(content: unknown): string[] | null {
+export function suggestionsFromContent(content: unknown): ReplySuggestion[] | null {
   if (!Array.isArray(content)) return null;
-  let found: string[] | null = null;
+  let found: ReplySuggestion[] | null = null;
   for (const block of content as readonly unknown[]) {
     if (block === null || typeof block !== 'object') continue;
     const record = block as Record<string, unknown>;

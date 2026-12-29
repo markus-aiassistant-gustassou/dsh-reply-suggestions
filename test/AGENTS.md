@@ -32,9 +32,9 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `tailProps` | 14-47 | `overrides: { turn?: number; end?: unknown; view?: unknown; draft?: string; attachments?: readonly unknown[]; phase?: string; calls?: string[]; } = {}` | Monta props do componente de sugestões para um cenário. |
-| `loadRegistered` | 50-65 | none | Carrega o cliente e devolve os componentes registrados. |
-| `buttons` | 68-70 | `client: ReturnType<typeof loadClient>, root: unknown` | Botões desenhados pelo componente renderizado. |
+| `tailProps` | 14-53 | `overrides: { turn?: number; end?: unknown; view?: unknown; draft?: string; attachments?: readonly unknown[]; phase?: string; calls?: string[]; } = {}` | Monta props do componente de sugestões para um cenário. |
+| `loadRegistered` | 56-71 | none | Carrega o cliente e devolve os componentes registrados. |
+| `buttons` | 74-76 | `client: ReturnType<typeof loadClient>, root: unknown` | Botões desenhados pelo componente renderizado. |
 
 ### `projection.test.ts`
 

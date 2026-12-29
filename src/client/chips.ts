@@ -10,6 +10,7 @@
 
 import * as React from 'react';
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client';
+import { shortLabel } from '../parse.js';
 import { planSuggestionClick } from './click.js';
 import type { Translate } from './context.js';
 
@@ -20,10 +21,16 @@ const h = React.createElement as unknown as (
   ...children: unknown[]
 ) => React.ReactNode;
 
+/** Uma sugestão vista pelo cliente: resumo do cartão e mensagem completa. */
+export interface ReplySuggestionView {
+  readonly label: string;
+  readonly text: string;
+}
+
 /** Valor da projeção `replySuggestions` visto pelo cliente. */
 export interface ReplySuggestionsView {
   readonly turn: number;
-  readonly suggestions: readonly string[];
+  readonly suggestions: readonly ReplySuggestionView[];
 }
 
 /** Localização do turno exposta pelo slot `conversation.chat.turnTail`. */
@@ -60,22 +67,44 @@ export interface ReplySuggestionsTailProps {
   readonly t: Translate;
 }
 
-/** Linha de botões das sugestões. */
+/** Cartões lado a lado, como no print; em tela estreita, um por linha. */
 const containerStyle: React.CSSProperties = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '8px',
-  marginTop: '8px',
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(168px, 100%), 1fr))',
+  gap: '10px',
+  marginTop: '10px',
 };
 
-/** Botão de uma sugestão, com alvo de toque confortável em telas estreitas. */
+/**
+ * Cartão de uma sugestão: cinza escuro derivado do fundo da caixa de
+ * tarefas, escurecido em direção ao preto nos dois temas.
+ */
 const buttonStyle: React.CSSProperties = {
-  flex: '1 1 220px',
-  minHeight: '44px',
+  minHeight: '52px',
+  padding: '12px 16px',
+  borderRadius: 'var(--dsw-radius-lg)',
+  backgroundColor: 'color-mix(in srgb, var(--dsw-specific-menu) 58%, #000)',
+  color: 'var(--dsw-alias-label-primary)',
   textAlign: 'left',
   whiteSpace: 'normal',
   overflowWrap: 'anywhere',
 };
+
+/** Converte um item cru da projeção em sugestão com rótulo e texto. */
+function suggestionViewOf(item: unknown): ReplySuggestionView | undefined {
+  if (typeof item === 'string') {
+    const text = item.replace(/\s+/gu, ' ').trim();
+    return text === '' ? undefined : { label: shortLabel(text), text };
+  }
+  if (item === null || typeof item !== 'object') return undefined;
+  const record = item as Record<string, unknown>;
+  const text = typeof record.text === 'string' ? record.text.replace(/\s+/gu, ' ').trim() : '';
+  if (text === '') return undefined;
+  const label = typeof record.label === 'string' && record.label.trim() !== ''
+    ? record.label.replace(/\s+/gu, ' ').trim()
+    : shortLabel(text);
+  return { label, text };
+}
 
 /** Valida o valor cru da projeção antes de desenhar qualquer botão. */
 function normalizeView(value: unknown): ReplySuggestionsView | null {
@@ -84,9 +113,15 @@ function normalizeView(value: unknown): ReplySuggestionsView | null {
   const turn = record.turn;
   if (typeof turn !== 'number' || !Number.isInteger(turn) || turn < 0) return null;
   if (!Array.isArray(record.suggestions)) return null;
-  const suggestions = record.suggestions
-    .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
-    .slice(0, 3);
+  const seen = new Set<string>();
+  const suggestions: ReplySuggestionView[] = [];
+  for (const item of record.suggestions) {
+    const suggestion = suggestionViewOf(item);
+    if (suggestion === undefined || seen.has(suggestion.text)) continue;
+    seen.add(suggestion.text);
+    suggestions.push(suggestion);
+    if (suggestions.length >= 3) break;
+  }
   return suggestions.length > 0 ? { turn, suggestions } : null;
 }
 
@@ -135,14 +170,15 @@ export function ReplySuggestionsTail(props: ReplySuggestionsTailProps): React.Re
       style: containerStyle,
     },
     ...view.suggestions.map((suggestion) => h(Button, {
-      key: suggestion,
+      key: suggestion.text,
       type: 'button',
       variant: 'outline',
       size: 'md',
       disabled: busy,
-      onClick: () => choose(suggestion),
+      title: suggestion.text,
+      onClick: () => choose(suggestion.text),
       style: buttonStyle,
-    }, suggestion)),
+    }, suggestion.label)),
   );
 }
 

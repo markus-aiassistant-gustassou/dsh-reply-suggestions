@@ -13,7 +13,10 @@ import { PROJECTION_KEY, type ReplySuggestionsState, type ReplySuggestionsView }
 /** Esquema da visão enviada ao navegador. */
 declare const viewSchema: z.ZodObject<{
     turn: z.ZodNumber;
-    suggestions: z.ZodArray<z.ZodString>;
+    suggestions: z.ZodArray<z.ZodObject<{
+        label: z.ZodString;
+        text: z.ZodString;
+    }, z.core.$strict>>;
 }, z.core.$strict>;
 /** Esquema do estado guardado pela projeção. */
 declare const stateSchema: z.ZodObject<{
@@ -21,7 +24,10 @@ declare const stateSchema: z.ZodObject<{
     offers: z.ZodBoolean;
     latest: z.ZodNullable<z.ZodObject<{
         turn: z.ZodNumber;
-        suggestions: z.ZodArray<z.ZodString>;
+        suggestions: z.ZodArray<z.ZodObject<{
+            label: z.ZodString;
+            text: z.ZodString;
+        }, z.core.$strict>>;
     }, z.core.$strict>>;
 }, z.core.$strict>;
 /** Cabeçalho mínimo da sessão usado na inicialização. */

@@ -23,7 +23,7 @@ function finalMessage(seq: number, turn: number): SessionEventLike {
     turn,
     step: 0,
     message: {
-      content: [{ type: 'text', text: 'Resposta.\n\n```dsh-suggestions\n{"suggestions":["Continuar"]}\n```' }],
+      content: [{ type: 'text', text: 'Resposta.\n\n```dsh-suggestions\n{"suggestions":[{"label":"Continuar","text":"Continuar de onde parou"}]}\n```' }],
     },
   });
 }
@@ -39,7 +39,10 @@ function bareMessage(seq: number, turn: number): SessionEventLike {
 
 test('mensagem final com bloco grava as sugestões do turno', () => {
   const state = apply(init({}, 0), finalMessage(1, 3));
-  assert.deepEqual(state.latest, { turn: 3, suggestions: ['Continuar'] });
+  assert.deepEqual(state.latest, {
+    turn: 3,
+    suggestions: [{ label: 'Continuar', text: 'Continuar de onde parou' }],
+  });
   assert.equal(replySuggestionsProjection.wire.view(state), state.latest);
 });
 
@@ -66,7 +69,7 @@ test('mensagem interrompida limpa as sugestões', () => {
   const interrupted = event(2, 'assistant/message', {
     turn: 3,
     interrupted: true,
-    message: { content: [{ type: 'text', text: '```dsh-suggestions\n{"suggestions":["x"]}\n```' }] },
+    message: { content: [{ type: 'text', text: '```dsh-suggestions\n{"suggestions":[{"label":"X","text":"x"}]}\n```' }] },
   });
   assert.equal(apply(state, interrupted).latest, null);
 });

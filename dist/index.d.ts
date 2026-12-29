@@ -12,9 +12,9 @@ import { type AssembleContextLike } from './policy.js';
 export { Config };
 export { SECTION_NAME, SECTION_ORDER, SECTION_RETIREMENT, SECTION_TEXT, sectionTextFor } from './policy.js';
 export { replySuggestionsProjection, applyReplySuggestionEvent } from './projection.js';
-export { parseSuggestions, suggestionsFromContent, normalizeSuggestions, MAX_SUGGESTIONS } from './parse.js';
+export { parseSuggestions, suggestionsFromContent, normalizeSuggestions, shortLabel, MAX_SUGGESTIONS } from './parse.js';
 export { PROJECTION_KEY, SUGGESTION_FENCE } from './types.js';
-export type { ReplySuggestionsState, ReplySuggestionsView } from './types.js';
+export type { ReplySuggestion, ReplySuggestionsState, ReplySuggestionsView } from './types.js';
 /** Nome estável do plugin no cordis. */
 export declare const name = "reply-suggestions";
 /** Serviços necessários para montar o prompt e projetar o estado por sessão. */

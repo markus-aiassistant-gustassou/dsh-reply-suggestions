@@ -8,6 +8,7 @@
  *
  * @module dsh-reply-suggestions/parse
  */
+import { type ReplySuggestion } from './types.js';
 /** Máximo de sugestões mostradas por resposta. */
 export declare const MAX_SUGGESTIONS = 3;
 /**
@@ -19,21 +20,28 @@ export declare const MAX_SUGGESTIONS = 3;
  */
 export declare function suggestionFences(text: string): string[];
 /**
- * Normaliza candidatas a sugestão: só textos, espaços colapsados, sem
- * vazias nem repetidas, no máximo três.
- * @param values - valores candidatos.
+ * Resumo curto derivado de um texto completo, usado quando o modelo não
+ * fornece um rótulo próprio.
+ * @param text - mensagem completa da sugestão.
+ * @returns resumo curto, com reticências quando corta.
+ */
+export declare function shortLabel(text: string): string;
+/**
+ * Normaliza candidatas a sugestão: texto e resumo limpos, sem vazias nem
+ * repetidas pelo texto completo, no máximo três.
+ * @param values - valores candidatos, textos ou objetos com rótulo e texto.
  * @returns lista normalizada, ou `null` quando nada sobra.
  */
-export declare function normalizeSuggestions(values: readonly unknown[]): string[] | null;
+export declare function normalizeSuggestions(values: readonly unknown[]): ReplySuggestion[] | null;
 /**
  * Sugestões de um texto de resposta: o último bloco válido vence.
  * @param text - texto completo da resposta.
  * @returns de uma a três sugestões, ou `null`.
  */
-export declare function parseSuggestions(text: string): string[] | null;
+export declare function parseSuggestions(text: string): ReplySuggestion[] | null;
 /**
  * Sugestões dos blocos de texto de uma mensagem do assistente.
  * @param content - blocos de conteúdo da mensagem.
  * @returns sugestões do último bloco válido, ou `null`.
  */
-export declare function suggestionsFromContent(content: unknown): string[] | null;
+export declare function suggestionsFromContent(content: unknown): ReplySuggestion[] | null;
