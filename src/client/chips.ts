@@ -83,7 +83,7 @@ const buttonStyle: React.CSSProperties = {
   minHeight: '52px',
   padding: '12px 16px',
   borderRadius: 'var(--dsw-radius-lg)',
-  backgroundColor: 'color-mix(in srgb, var(--dsw-specific-menu) 58%, #000)',
+  backgroundColor: 'color-mix(in srgb, var(--dsw-specific-menu) 70%, #000)',
   color: 'var(--dsw-alias-label-primary)',
   textAlign: 'left',
   whiteSpace: 'normal',
