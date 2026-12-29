@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sugestões de resposta",
+    "description": "Mostra de uma a três sugestões de próxima mensagem como botões abaixo da última resposta concluída no chat Web do DSH.",
+    "detail": "docs/DETAIL.md"
+  }
+}

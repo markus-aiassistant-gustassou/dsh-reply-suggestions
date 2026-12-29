@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "回复建议",
+    "description": "在 DSH Web 聊天中，将一到三条建议的下一条消息以按钮形式显示在最新已完成回答下方。",
+    "detail": "docs/DETAIL.md"
+  }
+}

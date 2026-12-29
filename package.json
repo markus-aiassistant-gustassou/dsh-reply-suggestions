@@ -1,0 +1,74 @@
+{
+  "name": "dsh-reply-suggestions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sugestões de próxima mensagem como botões abaixo da última resposta no DSH.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": "./dist/client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-session"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-client-ui-primitives": "*"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "3.21.0",
+    "@types/node": "24.9.2",
+    "@types/react": "19.3.4",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.4.0-rc.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-client.mjs",
+    "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "pretest": "npm run build",
+    "test": "npm run typecheck && node --test test/*.test.ts"
+  },
+  "files": [
+    "dist",
+    "locale/*.json",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "docs",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Markus AI Assistant",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus-aiassistant-gustassou/dsh-reply-suggestions.git"
+  }
+}

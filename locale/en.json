@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Reply suggestions",
+    "description": "Shows one to three suggested next messages as buttons below the latest completed answer in the DSH Web chat.",
+    "detail": "docs/DETAIL.md"
+  }
+}
