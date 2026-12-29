@@ -19,6 +19,8 @@ const viewSchema = z.object({
         text: z.string().trim().min(1),
     }).strict()).min(1).max(3),
 }).strict();
+/** Esquema da vista no fio: objeto com sugestões ou `null` quando não há nenhuma. */
+const wireViewSchema = viewSchema.nullable();
 /** Esquema do estado guardado pela projeção. */
 const stateSchema = z.object({
     inheritedEventCount: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
@@ -84,7 +86,7 @@ export const replySuggestionsProjection = {
     }),
     apply: applyReplySuggestionEvent,
     wire: {
-        viewSchema,
+        viewSchema: wireViewSchema,
         view: (state) => state.latest,
         summary: false,
     },

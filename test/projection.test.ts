@@ -95,3 +95,32 @@ test('schemas validam estado e visão gerados', () => {
   assert.equal(replySuggestionsProjection.stateSchema.safeParse(projected).success, true);
   assert.equal(replySuggestionsProjection.wire.viewSchema.safeParse(projected.latest).success, true);
 });
+
+test('parse direto da vista aceita null inicial e após cada limpeza', () => {
+  const parseView = (candidate: ReplySuggestionsState): unknown =>
+    replySuggestionsProjection.wire.viewSchema.parse(replySuggestionsProjection.wire.view(candidate));
+  const withSuggestions = apply(init({}, 0), finalMessage(1, 3));
+  const interrupted = apply(withSuggestions, event(2, 'assistant/message', {
+    turn: 3,
+    interrupted: true,
+    message: { content: [{ type: 'text', text: 'Resposta interrompida.' }] },
+  }));
+  const clearedStates: ReplySuggestionsState[] = [
+    init({}, 0),
+    apply(withSuggestions, event(2, 'turn/start', { turn: 4 })),
+    apply(withSuggestions, event(2, 'user/message', {})),
+    apply(withSuggestions, bareMessage(2, 3)),
+    apply(withSuggestions, event(5, 'turn/end', { turn: 3, reason: { kind: 'error' } })),
+    apply(withSuggestions, event(5, 'turn/end', { turn: 3, reason: { kind: 'aborted' } })),
+    interrupted,
+    apply(init({ origin: 'subagent' }, 0), finalMessage(1, 3)),
+  ];
+  for (const candidate of clearedStates) {
+    assert.equal(candidate.latest, null);
+    assert.equal(parseView(candidate), null);
+  }
+  assert.deepEqual(parseView(withSuggestions), {
+    turn: 3,
+    suggestions: [{ label: 'Continuar', text: 'Continuar de onde parou' }],
+  });
+});

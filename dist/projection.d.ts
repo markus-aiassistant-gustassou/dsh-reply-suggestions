@@ -10,14 +10,14 @@
  */
 import { z } from 'zod';
 import { PROJECTION_KEY, type ReplySuggestionsState, type ReplySuggestionsView } from './types.js';
-/** Esquema da visão enviada ao navegador. */
-declare const viewSchema: z.ZodObject<{
+/** Esquema da vista no fio: objeto com sugestões ou `null` quando não há nenhuma. */
+declare const wireViewSchema: z.ZodNullable<z.ZodObject<{
     turn: z.ZodNumber;
     suggestions: z.ZodArray<z.ZodObject<{
         label: z.ZodString;
         text: z.ZodString;
     }, z.core.$strict>>;
-}, z.core.$strict>;
+}, z.core.$strict>>;
 /** Esquema do estado guardado pela projeção. */
 declare const stateSchema: z.ZodObject<{
     inheritedEventCount: z.ZodNumber;
@@ -48,7 +48,7 @@ export interface ReplySuggestionsProjectionDefinition {
     init(header: SessionHeaderLike, inheritedEventCount: number): ReplySuggestionsState;
     apply(state: ReplySuggestionsState, event: SessionEventLike): ReplySuggestionsState;
     readonly wire: {
-        readonly viewSchema: typeof viewSchema;
+        readonly viewSchema: typeof wireViewSchema;
         view(state: ReplySuggestionsState): ReplySuggestionsView | null;
         readonly summary: false;
     };

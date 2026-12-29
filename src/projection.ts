@@ -22,6 +22,9 @@ const viewSchema = z.object({
   }).strict()).min(1).max(3),
 }).strict();
 
+/** Esquema da vista no fio: objeto com sugestões ou `null` quando não há nenhuma. */
+const wireViewSchema = viewSchema.nullable();
+
 /** Esquema do estado guardado pela projeção. */
 const stateSchema = z.object({
   inheritedEventCount: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
@@ -49,7 +52,7 @@ export interface ReplySuggestionsProjectionDefinition {
   init(header: SessionHeaderLike, inheritedEventCount: number): ReplySuggestionsState;
   apply(state: ReplySuggestionsState, event: SessionEventLike): ReplySuggestionsState;
   readonly wire: {
-    readonly viewSchema: typeof viewSchema;
+    readonly viewSchema: typeof wireViewSchema;
     view(state: ReplySuggestionsState): ReplySuggestionsView | null;
     readonly summary: false;
   };
@@ -114,7 +117,7 @@ export const replySuggestionsProjection: ReplySuggestionsProjectionDefinition = 
   }),
   apply: applyReplySuggestionEvent,
   wire: {
-    viewSchema,
+    viewSchema: wireViewSchema,
     view: (state) => state.latest,
     summary: false,
   },
